@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formulir Lamaran Kerja</title>
+<style>
+:root{--bg:#f4f6fb;--c:#fff;--t:#1b2333;--m:#6b7587;--p:#4f46e5;--b:#e3e7f1;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1220;--c:#171c2e;--t:#e8ecf6;--m:#8e98ad;--p:#818cf8;--b:#2a3150;--bad:#ef6a6a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t)}
+.wrap{max-width:760px;margin:0 auto;padding:18px}
+.top{background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#ec4899);color:#fff;border-radius:22px;padding:26px 28px;margin-bottom:16px;box-shadow:0 10px 30px rgba(79,70,229,.25)}
+.top h1{margin:0 0 6px;font-size:24px}.top p{margin:0;opacity:.92}
+.card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:20px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:14px;color:var(--m);letter-spacing:.04em;text-transform:uppercase}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--m)}
+input,select,textarea{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px 12px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+input[type=file]{padding:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 22px;color:#fff;font-weight:700;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+button:disabled{opacity:.6;cursor:default}
+small{color:var(--m);font-weight:400}.er{color:var(--bad);margin:10px 0;min-height:1em;font-weight:600}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.low{background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:13px;color:var(--m)}
+.ok{text-align:center;padding:30px 20px}.ok h2{font-size:22px;text-transform:none;letter-spacing:0;color:var(--t)}.kode{display:inline-block;background:var(--bg);border-radius:12px;padding:8px 18px;font-size:22px;font-weight:800;letter-spacing:.1em;margin:8px 0}
+.st{list-style:none;margin:10px 0;padding:0}.st li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--b)}.st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:13px;background:var(--b);color:var(--m)}
+.st .selesai i{background:#16a34a;color:#fff}.st .berjalan i{background:var(--p);color:#fff}.st .berhenti i{background:var(--bad);color:#fff}.st .berjalan b{color:var(--p)}.st small{display:block}
+@media(max-width:600px){.g{grid-template-columns:1fr}.top{padding:20px}}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><h1 id="jd">Formulir Lamaran Kerja</h1><p>Isi data diri dengan lengkap dan benar, lalu lampirkan ijazah dan/atau portofolio Anda. Tim HR akan menghubungi Anda melalui WhatsApp.</p></div>
+ <div class="card" id="cek"><h2>Sudah melamar? Cek status lamaran</h2><div class="g"><label>Kode lamaran<input id="ck" maxlength="30" placeholder="LM-xxxxxx-XXXX" autocomplete="off"></label><label>Email yang dipakai melamar<input id="ce" type="email" maxlength="120" autocomplete="email"></label></div><div class="er" id="cer"></div><button type="button" id="cb" onclick="cek()">Cek status</button><div id="cr"></div></div>
+ <div id="muat" class="card">Memuat formulir…</div>
+ <div id="tutup" class="card" hidden><h2>Pendaftaran ditutup</h2><p>Mohon maaf, pendaftaran pelamar sedang ditutup. Silakan kunjungi kembali halaman ini di lain waktu.</p></div>
+ <form id="fm" hidden onsubmit="kirim(event)" autocomplete="on">
+  <div class="card"><h2>Posisi yang dilamar</h2><div class="g">
+   <label class="f" id="lwl" hidden>Lowongan yang tersedia (opsional)<select id="lw" onchange="pilihLow()"></select><span class="low" id="lwi" hidden></span></label>
+   <label>Unit yang dilamar *<select name="Unit Dilamar" id="un" required></select></label>
+   <label>Posisi yang dilamar *<input name="Posisi Dilamar" id="ps" required maxlength="150" placeholder="mis. Guru Kelas, Staf Administrasi"></label>
+   <input type="hidden" name="ID Permintaan" id="idp">
+  </div></div>
+  <div class="card"><h2>Data diri</h2><div class="g">
+   <label class="f">Nama lengkap *<input name="Nama Lengkap" required maxlength="100" autocomplete="name"></label>
+   <label>Jenis kelamin *<select name="Jenis Kelamin" required><option value="">— pilih —</option><option>Laki-laki</option><option>Perempuan</option></select></label>
+   <label>Tanggal lahir *<input type="date" name="Tanggal Lahir" required></label>
+   <label>Tempat lahir<input name="Tempat Lahir" maxlength="100"></label>
+   <label>No. HP / WhatsApp aktif *<input name="No HP" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" autocomplete="tel"></label>
+   <label class="f">Email *<input type="email" name="Email" required maxlength="120" autocomplete="email"></label>
+   <label class="f">Alamat domisili<textarea name="Alamat" rows="2" maxlength="500"></textarea></label>
+  </div></div>
+  <div class="card"><h2>Pendidikan &amp; pengalaman</h2><div class="g">
+   <label>Pendidikan terakhir *<select name="Pendidikan Terakhir" required><option value="">— pilih —</option><option>SMA/SMK</option><option>D3</option><option>D4</option><option>S1</option><option>S2</option><option>S3</option></select></label>
+   <label>Nama institusi / jurusan<input name="Institusi" maxlength="150"></label>
+   <label class="f">Pengalaman kerja / mengajar<textarea name="Pengalaman" rows="4" maxlength="2000" placeholder="Tuliskan singkat: tempat, posisi, dan lama bekerja"></textarea></label>
+  </div></div>
+  <div class="card"><h2>Dokumen</h2><div class="g">
+   <label class="f">Ijazah / transkrip <small>(PDF, JPG, atau PNG; maks 4 MB)</small><input type="file" name="ijazah" accept=".pdf,.jpg,.jpeg,.png"></label>
+   <label class="f">Portofolio <small>(PDF, JPG, atau PNG; maks 4 MB)</small><input type="file" name="portofolio" accept=".pdf,.jpg,.jpeg,.png"></label>
+   <label class="f">Link portofolio <small>(Google Drive, website, dll.)</small><input name="Link Portofolio" maxlength="500" placeholder="alamat tautan diawali https"></label>
+   <div class="f"><small>Lampirkan <b>ijazah dan/atau portofolio</b> (file atau link). Minimal salah satu wajib ada.</small></div>
+  </div></div>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off">
+  <div class="er" id="er"></div>
+  <button id="bk">Kirim lamaran</button>
+  <p><small>Dengan mengirim formulir ini Anda menyatakan data yang diisi benar dan bersedia dihubungi oleh tim HR.</small></p>
+ </form>
+ <div id="ok" class="card ok" hidden><h2>Lamaran terkirim 🎉</h2><p>Terima kasih, lamaran Anda sudah kami terima.</p><div class="kode" id="kd"></div><p><small>Kode ini juga dikirim ke email Anda. Simpan sebagai bukti pengiriman, lalu pantau tahap lamaran Anda kapan saja di bagian "Cek status lamaran" (isi kode dan email). Tim HR akan menghubungi Anda melalui WhatsApp bila lolos seleksi administrasi.</small></p></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbxXzY0gSGlvRetkt2XedBOx0FNg0pzysoMD9GeuZu2-nPH9i2FcEGkGCAAWlRwh-l1i/exec';
+const run=async(f,...a)=>{let r;let res;try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:f,a:a})})}catch(x){throw new Error('Tidak dapat terhubung ke server ('+x.message+'). Periksa koneksi internet, atau akses deployment Apps Script belum diset ke Siapa saja.')}
+ let tx=await res.text();try{r=JSON.parse(tx)}catch(x){throw new Error('Server tidak membalas dengan benar (HTTP '+res.status+'). Kemungkinan doPost belum ada di Code.gs yang dideploy: '+tx.replace(/<[^>]*>/g,' ').trim().slice(0,160))}
+ if(!r||!r.ok)throw new Error((r&&r.error)||'Terjadi kesalahan. Coba lagi.');return r.data};
+let INFO={lowongan:[]};
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tg=x=>{const p=String(x||'').slice(0,10).split('-');return p.length==3&&BL[+p[1]-1]?(+p[2])+' '+BL[+p[1]-1]+' '+p[0]:x};
+const X=s=>String(s==null?'':s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
+const IK={selesai:'✓',berjalan:'●',menunggu:'○',berhenti:'✕',terjadwal:'●'};
+async function cek(){const er=$('#cer'),b=$('#cb'),o=$('#cr');er.textContent='';o.innerHTML='';b.disabled=true;b.textContent='Memeriksa…';
+ try{const r=await run('lamarStatusCek',$('#ck').value,$('#ce').value),L=x=>`<li class="${x.status}"><i>${IK[x.status]||'○'}</i><div><b>${X(x.nama)}</b>${x.jadwal?'<small>'+X(x.jadwal)+'</small>':''}</div></li>`;
+  o.innerHTML=`<div class="low" style="margin-top:14px"><b>${X(r.nama)}</b> · ${X(r.posisi)} (${X(r.unit)})<br>Tahap saat ini: <b>${X(r.tahap)}</b></div><p style="margin:10px 0">${X(r.pesan)}</p><ul class="st">${r.langkah.map(L).join('')}${r.psikotes?L({nama:'Psikotes',status:r.psikotes.status,jadwal:r.psikotes.jadwal}):''}</ul>`}
+ catch(x){er.textContent=(x&&x.message)||'Gagal memeriksa status.'}
+ b.disabled=false;b.textContent='Cek status'}
+function opsi(el,list,ph){el.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option>'+String(x).split('&').join('&amp;').split('<').join('&lt;')+'</option>').join('')}
+async function mulai(){
+ try{INFO=await run('lamarInfo')}catch(x){$('#muat').textContent='Gagal memuat formulir. '+((x&&x.message)||'');return}
+ $('#muat').hidden=true;
+ if(!INFO.buka){$('#tutup').hidden=false;return}
+ if(INFO.instansi){$('#jd').textContent='Lamaran Kerja - '+INFO.instansi;document.title='Lamaran Kerja - '+INFO.instansi}
+ opsi($('#un'),INFO.unit,'— pilih unit —');
+ if(INFO.lowongan.length){$('#lwl').hidden=false;$('#lw').innerHTML='<option value="">— tidak memilih / lamaran umum —</option>'+INFO.lowongan.map((l,i)=>'<option value="'+i+'">'+l.Posisi.split('<').join('&lt;')+' (dibutuhkan '+tg(l.Dibutuhkan)+(l.Sisa>1?', '+l.Sisa+' orang':'')+')</option>').join('')}
+ $('#fm').hidden=false}
+function pilihLow(){const i=$('#lw').value,w=$('#lwi');if(i===''){w.hidden=true;$('#idp').value='';return}
+ const l=INFO.lowongan[+i];$('#ps').value=l.Posisi;if(l.Unit&&[...$('#un').options].some(o=>o.value==l.Unit))$('#un').value=l.Unit;$('#idp').value=l.ID;w.hidden=false;
+ w.textContent='Pendidikan: '+(l.Pendidikan||'-')+(l.Jurusan?' · '+l.Jurusan:'')+' · Status kerja: '+(l.Status||'-')+(l.Tugas?' · Tugas: '+String(l.Tugas).slice(0,200):'')}
+function baca(f,ok,no){const r=new FileReader();r.onload=()=>ok({nama:f.name,mime:f.type,data:String(r.result).split(',')[1]});r.onerror=()=>no(new Error('Gagal membaca file'));r.readAsDataURL(f)}
+function olah(f,nm){return new Promise((ok,no)=>{if(!f)return ok(null);const t=f.type;
+ if(t=='application/pdf'){if(f.size>4e6)return no(new Error('Ukuran '+nm+' (PDF) maksimal 4 MB'));return baca(f,ok,no)}
+ if(t!='image/jpeg'&&t!='image/png')return no(new Error(nm+' harus berformat PDF, JPG, atau PNG'));
+ const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({nama:f.name,mime:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]})};
+ img.onerror=()=>no(new Error(nm+' tidak dapat dibaca (gunakan JPG, PNG, atau PDF)'));img.src=u})}
+async function kirim(ev){ev.preventDefault();const fm=ev.target,d=Object.fromEntries(new FormData(fm)),b=$('#bk'),er=$('#er');er.textContent='';
+ const fi=fm.ijazah.files[0],fp=fm.portofolio.files[0];
+ if(!fi&&!fp&&!String(d['Link Portofolio']||'').trim()){er.textContent='Lampirkan ijazah dan/atau portofolio (file atau link).';return}
+ b.disabled=true;b.textContent='Mengirim…';
+ try{d.ijazah=await olah(fi,'Ijazah');d.portofolio=await olah(fp,'Portofolio');
+  const tot=(d.ijazah?d.ijazah.data.length:0)+(d.portofolio?d.portofolio.data.length:0);if(tot>11e6)throw new Error('Total ukuran file terlalu besar. Kecilkan file Anda.');
+  const r=await run('lamarKirim',d);$('#fm').hidden=true;$('#ok').hidden=false;$('#kd').textContent=r.kode;$('#ck').value=r.kode;window.scrollTo(0,0)}
+ catch(x){er.textContent=(x&&x.message)||'Gagal mengirim. Coba lagi.';b.disabled=false;b.textContent='Kirim lamaran'}}
+mulai();
+</script></body></html>
